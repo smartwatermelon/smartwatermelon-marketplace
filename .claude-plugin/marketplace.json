@@ -83,8 +83,8 @@
     {
       "name": "superpowers",
       "source": "./plugins/superpowers",
-      "description": "Hook-less vendored subset of obra/superpowers (MIT, Jesse Vincent) at 8ca22db: brainstorming, writing-plans, subagent-driven-development, systematic-debugging, and the skills they reference. No SessionStart context injection.",
-      "version": "6.4.2-swm.1",
+      "description": "Hook-less vendored subset of obra/superpowers (MIT, Jesse Vincent) at 22f0b46: brainstorming, writing-plans, subagent-driven-development, systematic-debugging, and the skills they reference. No SessionStart context injection.",
+      "version": "7.0.2-swm.1",
       "author": {
         "name": "Jesse Vincent",
         "email": "jesse@fsck.com"

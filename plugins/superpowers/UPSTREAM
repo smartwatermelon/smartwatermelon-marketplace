@@ -1,5 +1,5 @@
 # Read by scripts/vendor-sync/sync-superpowers.sh. Keys: repo, sha, skills.
 # Prose lives in README.md; this file is the machine-readable pin.
 repo=obra/superpowers
-sha=8ca22dba9a94f28898bbce59f2537ff4d87c747d
+sha=22f0b463e7a5e579904dd6211a520321035526f7
 skills=brainstorming executing-plans finishing-a-development-branch requesting-code-review subagent-driven-development systematic-debugging test-driven-development using-git-worktrees verification-before-completion writing-plans
