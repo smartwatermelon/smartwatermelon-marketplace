@@ -14,3 +14,5 @@ jobs:
           persist-credentials: false
       - name: Validate manifests, frontmatter and code syntax
         run: bash scripts/sanity.sh
+      - name: Test the vendor sync script
+        run: bash scripts/vendor-sync/tests/run-tests.sh
