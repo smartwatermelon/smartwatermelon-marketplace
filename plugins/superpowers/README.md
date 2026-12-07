@@ -44,7 +44,9 @@ Skills, copied from upstream `skills/` with every file in each directory:
 
 ## Local changes to upstream files
 
-Two, both deliberate. A sync must re-apply them.
+Two, both deliberate. A sync must re-apply them. They exist as patch files in
+`patches/`. The pin and the vendored skill list are in `UPSTREAM`.
+`scripts/vendor-sync/sync-superpowers.sh` reads both.
 
 1. `skills/executing-plans/SKILL.md`: the pointer to
    `../using-superpowers/references/` is reworded, because that directory is
