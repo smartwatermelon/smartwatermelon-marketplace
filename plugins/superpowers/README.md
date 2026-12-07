@@ -3,8 +3,8 @@
 A hook-less copy of part of [obra/superpowers](https://github.com/obra/superpowers)
 by Jesse Vincent, MIT licensed (see `LICENSE`).
 
-- Upstream commit: `8ca22dba9a94f28898bbce59f2537ff4d87c747d` (release v6.4.2)
-- Plugin version: `6.4.2-swm.1`
+- Upstream commit: `22f0b463e7a5e579904dd6211a520321035526f7` (release v7.0.2)
+- Plugin version: `7.0.2-swm.1`
 
 ## Why this exists
 
@@ -44,16 +44,13 @@ Skills, copied from upstream `skills/` with every file in each directory:
 
 ## Local changes to upstream files
 
-Two, both deliberate. A sync must re-apply them. They exist as patch files in
+One, deliberate. A sync must re-apply it. It exists as a patch file in
 `patches/`. The pin and the vendored skill list are in `UPSTREAM`.
 `scripts/vendor-sync/sync-superpowers.sh` reads both.
 
 1. `skills/executing-plans/SKILL.md`: the pointer to
    `../using-superpowers/references/` is reworded, because that directory is
    not vendored.
-2. `skills/subagent-driven-development/scripts/sdd-workspace`: `CDPATH= cd` is
-   written `CDPATH='' cd` (two lines) to clear shellcheck SC1007. The behavior
-   is the same.
 
 The vendored skill Markdown is otherwise byte-identical to upstream. The
 repo-root `.markdownlint-cli2.jsonc` exempts `plugins/superpowers/skills/` so
