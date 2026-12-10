@@ -36,7 +36,7 @@ Original plugins:
 - **code-critic** (v1.4.0): skeptical code review agent. Details below.
 - **react-native-3d** (v1.0.0): React Native 3D agent and skills.
 - **ci-workflows** (v1.0.1): post-push CI monitoring and fix loops.
-- **pr-review** (v1.5.0): deep-dive review of a teammate's pull request. See [plugins/pr-review/README.md](plugins/pr-review/README.md).
+- **pr-review** (v1.5.1): deep-dive review of a teammate's pull request. See [plugins/pr-review/README.md](plugins/pr-review/README.md).
 
 Vendored plugins (copies of other authors' work):
 

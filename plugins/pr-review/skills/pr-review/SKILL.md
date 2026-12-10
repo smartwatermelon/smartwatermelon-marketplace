@@ -17,7 +17,7 @@ description: |
   "take a look at PR 123", or similar requests to review someone else's PR
   (not your own working diff — for that, use /code-review).
 metadata:
-  version: "1.5.0"
+  version: "1.5.1"
 ---
 
 # PR Review: deep-dive on someone else's PR
@@ -42,11 +42,13 @@ much of it becomes a comment on someone else's PR.
   don't assume Andrew's personal preferences or repos unless the invoking
   user's own project docs (Phase 1) say so.
 - This skill is distributed from
-  [smartwatermelon/pr-review](https://github.com/smartwatermelon/pr-review).
+  [smartwatermelon/smartwatermelon-marketplace](https://github.com/smartwatermelon/smartwatermelon-marketplace),
+  path `plugins/pr-review`.
   If it's been a while since you installed or last checked it, it's worth
   confirming you're running the current version before relying on it for a
   security-sensitive review — compare your installed copy's frontmatter
-  `metadata.version` against the repo's `SKILL.md`, or just run
+  `metadata.version` against `plugins/pr-review/skills/pr-review/SKILL.md` in
+  that repo, or just run
   `/plugin marketplace update` if you installed it as a Claude Code plugin.
   Not required, just cheap insurance against acting on stale instructions.
 

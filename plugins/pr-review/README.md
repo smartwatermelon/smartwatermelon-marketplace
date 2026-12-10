@@ -18,7 +18,9 @@ The skill id is `pr-review:pr-review`. See `skills/pr-review/SKILL.md` for the f
 
 ## Origin
 
-This plugin moved here from the `smartwatermelon/pr-review` repository in December 2026. The plugin name, skill name and version are unchanged.
+This plugin moved here from the `smartwatermelon/pr-review` repository in December 2026. The plugin name and skill name are unchanged.
+
+This repo, at `plugins/pr-review`, is now the source for updates. The skill's staleness check compares against `skills/pr-review/SKILL.md` here. The old repo will be archived after the move is checked.
 
 ## License
 
