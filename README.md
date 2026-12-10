@@ -31,9 +31,23 @@ claude plugin install --all smartwatermelon-marketplace
 
 ## Available Plugins
 
+Original plugins:
+
+- **code-critic** (v1.4.0): skeptical code review agent. Details below.
+- **react-native-3d** (v1.0.0): React Native 3D agent and skills.
+- **ci-workflows** (v1.0.1): post-push CI monitoring and fix loops.
+- **pr-review** (v1.5.1): deep-dive review of a teammate's pull request. See [plugins/pr-review/README.md](plugins/pr-review/README.md).
+
+Vendored plugins (copies of other authors' work):
+
+- **superpowers** (v7.0.2-swm.1): subset of obra/superpowers.
+- **comprehensive-review** (v1.3.1-swm.1): multi-perspective review agents from wshobson/agents.
+
+**Related**: [personify](https://github.com/smartwatermelon/personify) is Andrew's voice and length-cap tool. It lives in its own repo because it is more than a plugin. It is not installed from this marketplace.
+
 ### Code Critic
 
-**Status**: Stable v1.3.0
+**Status**: Stable v1.4.0
 **Category**: Quality / Code Review
 
 Skeptical code review agent that assumes code is wrong until proven otherwise. Unlike validation-focused reviewers, Code Critic challenges architectural decisions, identifies failure modes, and prioritizes long-term maintainability.
