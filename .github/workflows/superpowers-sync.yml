@@ -112,7 +112,8 @@ jobs:
             --jq "[.[] | select(.body | contains(\"$marker\"))][0].number // empty")"
           if [[ -n "$num" ]]; then
             gh issue edit "$num" --body-file "$RUNNER_TEMP/issue.md"
-            gh issue reopen "$num" 2>/dev/null || true
+            state="$(gh issue view "$num" --json state --jq .state)"
+            if [[ "$state" == "CLOSED" ]]; then gh issue reopen "$num"; fi
             echo "Updated issue #$num"
           else
             gh issue create --title "Superpowers sync failed" --body-file "$RUNNER_TEMP/issue.md"
