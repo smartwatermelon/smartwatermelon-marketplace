@@ -3,8 +3,8 @@
 A hook-less copy of part of [obra/superpowers](https://github.com/obra/superpowers)
 by Jesse Vincent, MIT licensed (see `LICENSE`).
 
-- Upstream commit: `22f0b463e7a5e579904dd6211a520321035526f7` (release v7.0.2)
-- Plugin version: `7.0.2-swm.1`
+- Upstream commit: `522986dabe61efd8bee711a6ffe30df679cf6195` (release v7.1.0)
+- Plugin version: `7.1.0-swm.1`
 
 ## Why this exists
 
