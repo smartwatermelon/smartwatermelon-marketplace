@@ -59,3 +59,19 @@ it can stay that way.
 `skills/brainstorming/scripts/server.cjs` reads a version from the upstream
 `package.json`, which this copy does not have. It reports `unknown`; nothing
 else depends on it.
+
+## Monthly sync
+
+The workflow `.github/workflows/superpowers-sync.yml` runs on the 1st of each month and on manual dispatch.
+It finds the newest upstream release tag of the form `vX.Y.Z`. Pre-release tags are ignored.
+
+If the pin already matches that tag, the run ends green and opens nothing.
+If a sync PR for that tag is still open, the run skips it and does not update it.
+Otherwise the run applies the sync script and opens a PR from a branch named for the tag.
+The PR is opened by the write App, so CI runs on it. The workflow never pushes to `main`.
+
+Upstream skills that are not vendored are listed in the PR body, and new ones are marked.
+The sync never copies them. To take one, add its name to `UPSTREAM` in a separate change.
+
+If a local patch no longer applies, the run fails and opens one issue.
+Later failures update that same issue in place.

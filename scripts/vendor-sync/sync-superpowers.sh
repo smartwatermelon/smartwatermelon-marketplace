@@ -8,6 +8,7 @@ GIT_BIN="${GIT_BIN:-git}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 OUT=""
 APPLY=0
+LATEST=0
 SKILLS=()
 
 die() {
@@ -16,7 +17,8 @@ die() {
 }
 
 usage() {
-  die "usage: sync-superpowers.sh <ref> [--upstream-dir DIR] [--out DIR] [--apply] [--repo-root DIR]"
+  die "usage: sync-superpowers.sh <ref> [--upstream-dir DIR] [--out DIR] [--apply] [--repo-root DIR]
+       sync-superpowers.sh --latest-tag [--upstream-dir DIR] [--out DIR] [--repo-root DIR]"
 }
 
 # Every delete or move goes through these two. Allowed: strictly under OUT, or
@@ -151,6 +153,17 @@ report_unvendored() {
   done
 }
 
+# Newest plain release tag (vX.Y.Z, no pre-release suffix) in $SRC. Prints tag=, sha= and up_to_date=1|0; changes nothing.
+print_latest_tag() {
+  local tag tsha
+  tag="$("$GIT_BIN" -C "$SRC" tag --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | LC_ALL=C sort -V | tail -n1 || true)"
+  [[ -n "$tag" ]] || die "no release tag (vX.Y.Z) found in $SRC"
+  tsha="$("$GIT_BIN" -C "$SRC" rev-parse --verify --quiet "$tag^{commit}")" || die "cannot resolve tag $tag"
+  echo "tag=$tag"
+  echo "sha=$tsha"
+  if [[ "$tsha" == "$UP_SHA" ]]; then echo "up_to_date=1"; else echo "up_to_date=0"; fi
+}
+
 # Stage an awk rewrite of $1 under OUT. The awk END must exit nonzero on a miss.
 STAGED_T=()
 STAGED_F=()
@@ -201,11 +214,17 @@ main() {
       --out) OUT="${2:?--out needs a path}"; shift 2 ;;
       --repo-root) ROOT="$(cd "${2:?--repo-root needs a path}" && pwd -P)"; shift 2 ;;
       --apply) APPLY=1; shift ;;
+      --latest-tag) LATEST=1; shift ;;
       -*) usage ;;
       *) [[ -z "$ref" ]] || usage; ref="$1"; shift ;;
     esac
   done
-  [[ -n "$ref" ]] || usage
+  if ((LATEST == 1)); then
+    [[ -z "$ref" ]] || usage
+    ((APPLY == 0)) || usage
+  else
+    [[ -n "$ref" ]] || usage
+  fi
   REF="$ref"
   load_upstream_file
 
@@ -223,6 +242,10 @@ main() {
   else
     SRC="$OUT/upstream"
     "$GIT_BIN" clone --quiet "https://github.com/$UP_REPO.git" "$SRC"
+  fi
+  if ((LATEST == 1)); then
+    print_latest_tag
+    return 0
   fi
   SHA="$("$GIT_BIN" -C "$SRC" rev-parse --verify --quiet "$ref^{commit}")" || die "ref '$ref' not found in $SRC"
   UP_VERSION="$("$GIT_BIN" -C "$SRC" show "$SHA:package.json" | jq -r '.version // empty')"

@@ -259,6 +259,41 @@ guard "$T/guardroot/plugins/superpowers/skills/alpha" 0 alpha
 check "listed skill dir refused without --apply" test "$RC" -ne 0
 check "stub not called without --apply" test ! -s "$STUBDIR/calls"
 
+# --latest-tag: newest plain vX.Y.Z tag, pre-releases and odd tags ignored, no writes.
+fresh
+before="$(sum_tree)"
+git -C "$U" tag v1.2.0-rc1 same-ver
+git -C "$U" tag v1.9.0 v1.1.0
+git -C "$U" tag v1.10.0 using-ref
+git -C "$U" tag -a -m annotated v1.0.5 "$PIN"
+sync --latest-tag
+check "latest-tag exits 0" test "$RC" -eq 0
+check "latest-tag picks highest by version, not text" has "$OUTPUT" "tag=v1.10.0"
+check "latest-tag skips pre-release" lacks "$OUTPUT" "rc1"
+check "latest-tag prints commit sha" has "$OUTPUT" "sha=$(git -C "$U" rev-parse using-ref)"
+check "latest-tag differs from pin" has "$OUTPUT" "up_to_date=0"
+check "latest-tag writes nothing to repo" test "$before" = "$(sum_tree)"
+check "latest-tag builds no candidate" test ! -e "$O/candidate"
+
+fresh
+sed -i.bak "s#^sha=.*#sha=$(git -C "$U" rev-parse v1.1.0)#" "$R/plugins/superpowers/UPSTREAM"
+sync --latest-tag
+check "latest-tag at pin reports up to date" has "$OUTPUT" "up_to_date=1"
+check "latest-tag at pin names the tag" has "$OUTPUT" "tag=v1.1.0"
+
+fresh
+git -C "$U" tag -a -m annotated v1.1.0-ann "$PIN"
+git -C "$U" tag -d v1.1.0 >/dev/null
+sync --latest-tag
+check "latest-tag with no release tag fails" test "$RC" -ne 0
+
+fresh
+sync --latest-tag --apply
+check "latest-tag with --apply is refused" test "$RC" -ne 0
+fresh
+sync v1.1.0 --latest-tag
+check "latest-tag with a ref is refused" test "$RC" -ne 0
+
 # UPSTREAM file with an unsafe skill name is rejected before anything runs.
 for bad in ".." "using-superpowers" "hooks" "a/b"; do
   fresh
