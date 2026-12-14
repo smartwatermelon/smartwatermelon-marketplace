@@ -282,6 +282,17 @@ check "latest-tag at pin reports up to date" has "$OUTPUT" "up_to_date=1"
 check "latest-tag at pin names the tag" has "$OUTPUT" "tag=v1.1.0"
 
 fresh
+git -C "$U" tag -a -m annotated v2.0.0 using-ref
+sync --latest-tag
+check "annotated newest tag resolves to the commit" has "$OUTPUT" "sha=$(git -C "$U" rev-parse using-ref)"
+check "annotated newest tag is not the tag object" lacks "$OUTPUT" "sha=$(git -C "$U" rev-parse v2.0.0)"
+
+fresh
+sed -i.bak "s#^sha=.*#sha=$(git -C "$U" rev-parse using-ref)#" "$R/plugins/superpowers/UPSTREAM"
+sync --latest-tag
+check "pin ahead of newest tag is up to date" has "$OUTPUT" "up_to_date=1"
+
+fresh
 git -C "$U" tag -a -m annotated v1.1.0-ann "$PIN"
 git -C "$U" tag -d v1.1.0 >/dev/null
 sync --latest-tag

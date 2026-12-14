@@ -62,11 +62,14 @@ jobs:
           if [[ "$open" != "0" ]]; then
             echo "::notice::A sync PR for $TAG is already open. Skipped; it is not updated."
             echo "skip=1" >>"$GITHUB_OUTPUT"
-          elif gh api "repos/$GH_REPO/git/ref/heads/$branch" >/dev/null 2>&1; then
+          elif ref_out="$(gh api "repos/$GH_REPO/git/ref/heads/$branch" 2>&1)"; then
             echo "::warning::Branch $branch exists with no open PR (closed or never opened). Skipped: delete the branch to retry."
             echo "skip=1" >>"$GITHUB_OUTPUT"
-          else
+          elif [[ "$ref_out" == *"HTTP 404"* ]]; then
             echo "skip=0" >>"$GITHUB_OUTPUT"
+          else
+            echo "::error::Cannot check for branch $branch: $ref_out"
+            exit 1
           fi
 
       - name: Apply sync
@@ -105,10 +108,11 @@ jobs:
             echo "Fix the patch in plugins/superpowers/patches/, or sync by hand with scripts/vendor-sync/sync-superpowers.sh."
             echo "This issue is updated in place on later failures."
           } >"$RUNNER_TEMP/issue.md"
-          num="$(gh issue list --state open --search 'vendorsyncfailure in:body' --json number,body --limit 50 \
+          num="$(gh issue list --state all --search 'vendorsyncfailure in:body' --json number,body --limit 50 \
             --jq "[.[] | select(.body | contains(\"$marker\"))][0].number // empty")"
           if [[ -n "$num" ]]; then
             gh issue edit "$num" --body-file "$RUNNER_TEMP/issue.md"
+            gh issue reopen "$num" 2>/dev/null || true
             echo "Updated issue #$num"
           else
             gh issue create --title "Superpowers sync failed" --body-file "$RUNNER_TEMP/issue.md"

@@ -161,7 +161,12 @@ print_latest_tag() {
   tsha="$("$GIT_BIN" -C "$SRC" rev-parse --verify --quiet "$tag^{commit}")" || die "cannot resolve tag $tag"
   echo "tag=$tag"
   echo "sha=$tsha"
-  if [[ "$tsha" == "$UP_SHA" ]]; then echo "up_to_date=1"; else echo "up_to_date=0"; fi
+  # Up to date when the pin is the tag or already contains it (a pin ahead of the newest release must not be moved back).
+  if [[ "$tsha" == "$UP_SHA" ]] || "$GIT_BIN" -C "$SRC" merge-base --is-ancestor "$tsha" "$UP_SHA" 2>/dev/null; then
+    echo "up_to_date=1"
+  else
+    echo "up_to_date=0"
+  fi
 }
 
 # Stage an awk rewrite of $1 under OUT. The awk END must exit nonzero on a miss.
@@ -242,6 +247,8 @@ main() {
   else
     SRC="$OUT/upstream"
     "$GIT_BIN" clone --quiet "https://github.com/$UP_REPO.git" "$SRC"
+    # A clone only follows tags on fetched branches; release tags elsewhere must still count.
+    "$GIT_BIN" -C "$SRC" fetch --quiet --tags origin
   fi
   if ((LATEST == 1)); then
     print_latest_tag
