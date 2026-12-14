@@ -17,7 +17,7 @@ description: |
   "take a look at PR 123", or similar requests to review someone else's PR
   (not your own working diff — for that, use /code-review).
 metadata:
-  version: "1.5.1"
+  version: "1.5.2"
 ---
 
 # PR Review: deep-dive on someone else's PR
@@ -270,27 +270,44 @@ the review (that would submit it immediately). Stage a **pending** review so
 it stays private until the human submits it:
 
 ```
-gh api --method POST /repos/<owner>/<repo>/pulls/<N>/reviews \
-  --input review.json
+gh api -X POST repos/<owner>/<repo>/pulls/<N>/reviews \
+  --input /absolute/path/to/review.json
 ```
 
-where `review.json` has `body` (the summary) and `comments[]` of
-`{path, line, side: "RIGHT", body}`, anchored to added lines on the PR's
-current head SHA, and **no `event` field**. When Phase 5 concluded "nothing
-to flag," `comments[]` may be empty or hold just the positive callout — the
-review still stages as pending, not as a submitted approval; the human
-chooses and submits the actual verdict.
+The `--input` path must be absolute. The approval gate denies a relative
+path. Do not pass the review as `-f` or `-F` fields. The gate blocks that
+form.
+
+The JSON file has exactly three keys: `commit_id`, `body` (the summary) and
+`comments[]`. Each comment is `{path, line, side: "RIGHT", body}`, anchored
+to an added line. Set `commit_id` to the PR's current head SHA. Do not add
+an `event` key, and do not add any other key.
+
+Keep every inline comment `body` within 280 characters. The personify hook
+checks each one as a line comment and blocks the file when one is longer.
+Cut the comment instead of splitting it across lines.
+
+When Phase 5 concluded "nothing to flag," `comments[]` may be empty or hold
+just the positive callout. The review still stages as pending, not as a
+submitted approval. The human chooses and submits the actual verdict.
 
 To edit a pending comment: the `PATCH /pulls/comments/{id}` endpoint 404s on
-unpublished comments. Delete the whole pending review
-(`DELETE /pulls/<N>/reviews/<review_id>`) and recreate it instead of trying
-to patch in place.
+unpublished comments. Delete the whole pending review, then recreate it.
+Run the delete as a command on its own, with nothing else in it:
 
-`review.json` is written to whatever repo you're reviewing (it may contain
-excerpts of that repo's code), not to this skill's own directory — delete it
-right after the API call, whether it succeeded or failed, so it doesn't
-linger and get swept into an unrelated commit there. On a retry, regenerate
-it fresh rather than reusing a copy that may reference a stale head SHA.
+```
+gh api -X DELETE repos/<owner>/<repo>/pulls/<N>/reviews/<review_id>
+```
+
+The gate allows only that exact shape. Do not chain it with other commands,
+and do not add flags or a request body. Look up the `<review_id>` first with
+a plain read of `repos/<owner>/<repo>/pulls/<N>/reviews`.
+
+The review JSON file may contain excerpts of the reviewed repo's code. Write
+it to a temporary directory outside that repo, not to this skill's own
+directory. Delete it right after the API call, whether the call succeeded
+or failed. Then it cannot get swept into an unrelated commit. On a retry,
+regenerate the file fresh. An old copy may reference a stale head SHA.
 
 Tell the human the review is staged and pending, and stop. Submitting the
 review, replying to follow-up comments, resolving threads, and merging are
