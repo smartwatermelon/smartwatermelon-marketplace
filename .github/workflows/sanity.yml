@@ -16,3 +16,7 @@ jobs:
         run: bash scripts/sanity.sh
       - name: Test the vendor sync script
         run: bash scripts/vendor-sync/tests/run-tests.sh
+      - name: Fail on a SessionStart hook in a plugin
+        run: bash scripts/check-sessionstart.sh
+      - name: Test the SessionStart guard
+        run: bash scripts/tests/check-sessionstart-tests.sh

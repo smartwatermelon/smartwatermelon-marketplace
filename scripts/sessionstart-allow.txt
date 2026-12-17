@@ -1,0 +1,2 @@
+# Plugins allowed to declare a SessionStart hook, one directory name under plugins/ per line.
+# Empty on purpose: a SessionStart hook injects context into every session.
