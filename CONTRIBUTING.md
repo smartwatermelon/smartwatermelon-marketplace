@@ -127,6 +127,12 @@ Before submitting, verify:
 - [ ] Agent descriptions are clear and concise
 - [ ] Follows marketplace philosophy
 
+### Session start guard
+
+CI fails when a plugin declares a `SessionStart` hook, because such a hook injects context into every session.
+It reads `hooks/hooks.json`, the `hooks` field in `plugin.json` and the `hooks` field in the marketplace entry.
+To allow one on purpose, add the plugin directory name to `scripts/sessionstart-allow.txt`, with a comment that says why.
+
 ### Step 6: Add to Marketplace
 
 1. Fork the marketplace repository
